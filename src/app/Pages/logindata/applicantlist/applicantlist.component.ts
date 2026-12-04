@@ -18,6 +18,7 @@ import { CountryService } from 'src/app/Services/country.service';
 import * as moment from 'moment';
 import { ShiptypeService } from 'src/app/Services/shiptype.service';
 import { ViewPDFComponent } from 'src/app/Common/view-pdf/view-pdf.component';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-applicantlist',
   templateUrl: './applicantlist.component.html',
@@ -107,15 +108,35 @@ export class ApplicantlistComponent implements OnInit {
       });
   }
 
+  // DeleteApplicant(id: number) {
+  //   if (confirm('Are you sure to change status of this record ?') === true) {
+  //     this.ApplicantService.DeleteApplicant(id)
+  //       .subscribe((x) => {
+  //         this.LoadApplicant(this.status);
+  //         this.showMessage('Successfully deleted.','danger');
+  //       });
+  //   }
+  // }
   DeleteApplicant(id: number) {
-    if (confirm('Are you sure to change status of this record ?') === true) {
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'Are you sure to change status of this record?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, delete it!',
+    cancelButtonText: 'Cancel'
+  }).then((result) => {
+    if (result.isConfirmed) {
       this.ApplicantService.DeleteApplicant(id)
         .subscribe((x) => {
           this.LoadApplicant(this.status);
-          this.showMessage('Successfully deleted.','danger');
+          this.showMessage('Successfully deleted.', 'danger');
         });
     }
-  }
+  });
+}
   // Filter/search
   applyFilter(filterValue: string) {
     filterValue = filterValue.trim();
@@ -144,35 +165,85 @@ export class ApplicantlistComponent implements OnInit {
       panelClass: type == 'danger' ? ['red-snackbar'] : ['blue-snackbar']
     });
   }
-  ApproveApplicant(id: number) {
-  if (confirm('Are you sure you want to approve this applicant?')) {
-    this.ApplicantService.ApproveApplicant(id, this.loggedUserId)
-  .subscribe({
-    next: (res: any) => {
-      this.showMessage('Applicant approved successfully.');
-      this.LoadApplicant(this.status);
-    },
-    error: (err) => {
-      this.showMessage('Error approving applicant: ' + (err.error?.message || err.message));
+//   ApproveApplicant(id: number) {
+//   if (confirm('Are you sure you want to approve this applicant?')) {
+//     this.ApplicantService.ApproveApplicant(id, this.loggedUserId)
+//   .subscribe({
+//     next: (res: any) => {
+//       this.showMessage('Applicant approved successfully.');
+//       this.LoadApplicant(this.status);
+//     },
+//     error: (err) => {
+//       this.showMessage('Error approving applicant: ' + (err.error?.message || err.message));
+//     }
+//   });
+
+//   }
+// }
+ApproveApplicant(id: number) {
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'Are you sure you want to approve this applicant?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, approve it!',
+    cancelButtonText: 'Cancel'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.ApplicantService.ApproveApplicant(id, this.loggedUserId)
+        .subscribe({
+          next: (res: any) => {
+            this.showMessage('Applicant approved successfully.');
+            this.LoadApplicant(this.status);
+          },
+          error: (err) => {
+            this.showMessage('Error approving applicant: ' + (err.error?.message || err.message));
+          }
+        });
     }
   });
-
-  }
 }
+// RejectApplicant(id: number) {
+//   if (confirm('Are you sure you want to Reject this applicant?')) {
+//     this.ApplicantService.RejectApplicant(id, this.loggedUserId)
+//   .subscribe({
+//     next: (res: any) => {
+//       this.showMessage('Applicant rejected successfully.','danger');
+//       this.LoadApplicant(this.status);
+//     },
+//     error: (err) => {
+//       this.showMessage('Error approving applicant: ' + (err.error?.message || err.message));
+//     }
+//   });
+
+//   }
+// }
 RejectApplicant(id: number) {
-  if (confirm('Are you sure you want to Reject this applicant?')) {
-    this.ApplicantService.RejectApplicant(id, this.loggedUserId)
-  .subscribe({
-    next: (res: any) => {
-      this.showMessage('Applicant rejected successfully.','danger');
-      this.LoadApplicant(this.status);
-    },
-    error: (err) => {
-      this.showMessage('Error approving applicant: ' + (err.error?.message || err.message));
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'Are you sure you want to reject this applicant?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, reject it!',
+    cancelButtonText: 'Cancel'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.ApplicantService.RejectApplicant(id, this.loggedUserId)
+        .subscribe({
+          next: (res: any) => {
+            this.showMessage('Applicant rejected successfully.', 'danger');
+            this.LoadApplicant(this.status);
+          },
+          error: (err) => {
+            this.showMessage('Error rejecting applicant: ' + (err.error?.message || err.message), 'danger');
+          }
+        });
     }
   });
-
-  }
 }
 exportReport(applicantId:any){
   this.ApplicantService.ExportApplicantData(applicantId)
